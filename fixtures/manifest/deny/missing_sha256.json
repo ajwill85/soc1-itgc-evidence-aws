@@ -1,0 +1,16 @@
+{
+  "banner": "FICTIONAL COMPANY. Coaming, Inc. is not a real company. Synthetic data only. Not a SOC report, not a CPA attestation, and not affiliated with or endorsed by AWS.",
+  "company": "Coaming, Inc.",
+  "fictional": true,
+  "record_type": "manifest",
+  "artifacts": [
+    {
+      "path": "evidence/ipe-02-01.json"
+    }
+  ],
+  "signature": {
+    "algorithm": "ECDSA-SHA-256",
+    "key_id": "arn:aws:kms:us-east-1:111111111117:key/00000000-0000-0000-0000-000000000001",
+    "value": "synthetic-signature-placeholder"
+  }
+}

@@ -155,7 +155,8 @@ sampling:
       This is the sample-size rule to apply once a population exists. Change
       management runs per change, so the many-times-per-day band is the
       expected one. No sample has been selected and no exception rate has been
-      calculated.
+      calculated. policies/data/sampling.json is a separate illustrative table
+      (daily 25). It does not replace the rule in this file.
 
 csoc:
   notes: >-

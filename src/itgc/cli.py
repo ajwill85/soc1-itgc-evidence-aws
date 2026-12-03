@@ -1,6 +1,7 @@
 """Command-line skeleton for the ITGC evidence scaffold.
 
 The only planned mode is fixtures. Live mode is not implemented.
+`itgc policy` evaluates local fixture JSON with the OPA binary.
 This module does not call AWS.
 """
 
@@ -8,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -114,6 +117,78 @@ def _cmd_validate() -> int:
     return 0
 
 
+def evaluate_fixtures(root: Path, opa: str = "opa") -> list[str]:
+    """Compare fixtures to data.itgc.deny. Return human-readable failures.
+
+    Files under an allow directory must produce no denies. Files under a deny
+    directory must produce at least one. This shells out to opa and reads
+    local JSON only.
+    """
+    fixtures = sorted((root / "fixtures").rglob("*.json"))
+    if not fixtures:
+        return ["no fixture JSON files found under fixtures/"]
+
+    failures: list[str] = []
+    for path in fixtures:
+        relative = path.relative_to(root).as_posix()
+        expectation = _fixture_expectation(path)
+        if expectation is None:
+            failures.append(f"{relative}: not under allow/ or deny/")
+            continue
+        count, detail = _deny_count(root, opa, path)
+        if count is None:
+            failures.append(f"{relative}: opa eval failed: {detail}")
+            continue
+        if expectation == "allow" and count != 0:
+            failures.append(f"{relative}: expected no denies, found {count}: {detail}")
+        elif expectation == "deny" and count == 0:
+            failures.append(f"{relative}: expected a deny, found none")
+    return failures
+
+
+def _fixture_expectation(path: Path) -> str | None:
+    if "allow" in path.parts:
+        return "allow"
+    if "deny" in path.parts:
+        return "deny"
+    return None
+
+
+def _deny_count(root: Path, opa: str, fixture: Path) -> tuple[int | None, str]:
+    completed = _opa_eval(root, opa, fixture, "count(data.itgc.deny)")
+    if completed.returncode != 0:
+        return None, (completed.stderr or completed.stdout).strip()
+    raw = completed.stdout.strip()
+    try:
+        count = int(raw)
+    except ValueError:
+        return None, f"unexpected opa output {raw!r}"
+    if count == 0:
+        return 0, ""
+    messages = _opa_eval(root, opa, fixture, "data.itgc.deny")
+    detail = messages.stdout.strip() if messages.returncode == 0 else raw
+    return count, detail
+
+
+def _opa_eval(root: Path, opa: str, fixture: Path, query: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            opa,
+            "eval",
+            "--format",
+            "raw",
+            "--data",
+            str(root / "policies"),
+            "--input",
+            str(fixture),
+            query,
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
 def _cmd_run(mode: str) -> int:
     if mode == "live":
         print(
@@ -123,6 +198,27 @@ def _cmd_run(mode: str) -> int:
         )
         return 2
     print("Only fixtures mode is planned. Fixture execution is not implemented in this scaffold.")
+    return 0
+
+
+def _cmd_policy() -> int:
+    if shutil.which("opa") is None:
+        print(
+            "opa is not on PATH. Run make install-opa, then retry. "
+            "This command only evaluates local fixtures. It does not call AWS.",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        failures = evaluate_fixtures(find_repo_root())
+    except FileNotFoundError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    if failures:
+        for line in failures:
+            print(line, file=sys.stderr)
+        return 1
+    print("Evaluated fixtures against data.itgc.deny. Synthetic data; not an attestation.")
     return 0
 
 
@@ -144,6 +240,10 @@ def build_parser() -> argparse.ArgumentParser:
         "run",
         help="Run collection (fixtures is planned; live is not implemented)",
     )
+    subparsers.add_parser(
+        "policy",
+        help="Evaluate synthetic fixtures with OPA (no AWS calls)",
+    )
     run_parser.add_argument(
         "--mode",
         choices=("fixtures", "live"),
@@ -162,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_validate()
     if args.command == "run":
         return _cmd_run(args.mode)
+    if args.command == "policy":
+        return _cmd_policy()
     parser.error(f"unknown command {args.command}")
     return 2
 
