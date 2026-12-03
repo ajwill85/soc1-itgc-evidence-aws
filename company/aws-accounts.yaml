@@ -1,0 +1,57 @@
+# FICTIONAL. Coaming, Inc. is not a real company.
+# Account IDs below are placeholders in the 111111111111 style. They are not
+# real AWS accounts, and this file does not describe a live organization.
+# No cloud resources are created from this map.
+# Resource tag convention for any future lab resource: Project=soc1-itgc-evidence-aws
+# The portfolio website account stays out of this project.
+
+banner: >-
+  FICTIONAL COMPANY. Coaming, Inc. is not a real company. Synthetic design
+  data only. Not a SOC report, not a CPA attestation, and not affiliated
+  with or endorsed by AWS.
+
+repository: soc1-itgc-evidence-aws
+resource_tag: Project=soc1-itgc-evidence-aws
+readonly_role_arn_pattern: "arn:aws:iam::111111111111:role/PLACEHOLDER"
+
+organization:
+  name: Coaming, Inc.
+  fictional: true
+  management_account:
+    name: coaming-mgmt
+    id: "111111111111"
+    placeholder: true
+    purpose: SCPs, IAM Identity Center
+  organizational_units:
+    - name: Security
+      accounts:
+        - name: log-archive
+          id: "111111111112"
+          placeholder: true
+          purpose: org CloudTrail, Config history
+        - name: security-audit
+          id: "111111111113"
+          placeholder: true
+          purpose: Security Hub, Access Analyzer
+    - name: Workloads
+      accounts:
+        - name: shared-cicd
+          id: "111111111114"
+          placeholder: true
+          purpose: CodePipeline, CodeBuild, ECR
+        - name: coaming-prod
+          id: "111111111115"
+          placeholder: true
+          region: us-east-1
+          purpose: EKS, Aurora PostgreSQL, S3, Step Functions, Backup, SSM
+        - name: coaming-dr
+          id: "111111111116"
+          placeholder: true
+          region: us-west-2
+          purpose: Aurora secondary, S3 replica, Backup vault copy
+    - name: Audit
+      accounts:
+        - name: grc-evidence
+          id: "111111111117"
+          placeholder: true
+          purpose: collectors (Step Functions, Lambda), evidence vault, Athena, KMS signing

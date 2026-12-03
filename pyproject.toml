@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "itgc"
+version = "0.1.0"
+description = "Fixtures-mode scaffold for an audit-side SOC 1 Type 2 ITGC evidence pipeline. Fictional Coaming, Inc. Synthetic data only."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "AJ Williams" }]
+keywords = ["itgc", "soc1", "grc", "fixtures"]
+dependencies = [
+    # Compatible ranges for the stable releases current on 2026-12-03.
+    "jsonschema>=4.26.0,<5",
+    "pyyaml>=6.0.4,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "faker>=40.69.0,<41",
+    "pytest>=9.2.0,<10",
+    "ruff>=0.17.6,<0.18",
+]
+
+[project.scripts]
+itgc = "itgc.cli:main"
+
+[project.urls]
+Homepage = "https://ajwill.ai"
+Repository = "https://github.com/ajwill85/soc1-itgc-evidence-aws"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

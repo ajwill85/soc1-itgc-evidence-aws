@@ -1,0 +1,49 @@
+# Fixtures-mode checks only. No AWS credentials, no secrets, no cloud calls.
+# Action SHAs are the commit objects for the named tags, verified 2026-12-03:
+#   actions/checkout v7.0.1 -> 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-python v7.1.0 -> 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+
+name: itgc-pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fixtures:
+    name: fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the package
+        run: make setup
+
+      - name: Lint
+        run: make lint
+
+      - name: Validate control objectives
+        run: make validate
+
+      - name: Test
+        run: make test
+
+      - name: Write the job summary
+        run: echo "Fixtures-mode scaffold checks passed. Synthetic data; not an attestation." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,17 @@
+# Weekly update PRs, held for 7 days after a release.
+# https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7

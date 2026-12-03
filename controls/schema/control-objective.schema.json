@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/soc1-itgc-evidence-aws/control-objective.schema.json",
+  "title": "ITGC control objective",
+  "description": "Design record for one information-technology general control at fictional Coaming, Inc. Validating this document does not mean the control was tested. Not a SOC report.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "objective",
+    "control_activities",
+    "aws_evidence_sources",
+    "ipe",
+    "test_procedures",
+    "sampling",
+    "csoc",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^CO-[0-9]{2}$",
+      "description": "Control objective id in the form CO-NN."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "control_activities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "frequency", "type", "nature", "owner"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CA-[0-9]{2}-[0-9]{2}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frequency": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How often the activity runs, such as per change or per deployment."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["manual", "automated"]
+          },
+          "nature": {
+            "type": "string",
+            "enum": ["preventive", "detective"]
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Owner role. A role title, not a person's name."
+          }
+        }
+      }
+    },
+    "aws_evidence_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "account": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Fictional account name from company/aws-accounts.yaml."
+          },
+          "fictional": {
+            "type": "boolean",
+            "description": "True when the source is synthetic by design, such as a fictional pull-request export."
+          }
+        }
+      }
+    },
+    "ipe": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Information produced by the entity. Each item is a report definition, not a generated report.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "report", "completeness_accuracy_checks"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^IPE-[0-9]{2}-[0-9]{2}$"
+          },
+          "report": {
+            "type": "string",
+            "minLength": 1
+          },
+          "completeness_accuracy_checks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "test_procedures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "type", "ipe_ids"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TP-[0-9]{2}-[0-9]{2}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": ["inquiry", "inspection", "observation", "reperformance"]
+          },
+          "ipe_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^IPE-[0-9]{2}-[0-9]{2}$"
+            },
+            "description": "IPE ids the procedure uses. Dangling ids are also rejected by the validator."
+          }
+        }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["population", "frequency_based_sample_size"],
+      "properties": {
+        "population": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What would be sampled. Defining a population does not mean it was extracted."
+        },
+        "frequency_based_sample_size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["basis", "rule"],
+          "properties": {
+            "basis": {
+              "type": "string",
+              "const": "frequency"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Planned sample size by how often the control operates. Not a sample that was drawn.",
+              "required": [
+                "annual",
+                "quarterly",
+                "monthly",
+                "weekly",
+                "daily",
+                "many_times_per_day"
+              ],
+              "properties": {
+                "annual": { "type": "integer", "minimum": 1 },
+                "quarterly": { "type": "integer", "minimum": 1 },
+                "monthly": { "type": "integer", "minimum": 1 },
+                "weekly": { "type": "integer", "minimum": 1 },
+                "daily": { "type": "integer", "minimum": 1 },
+                "many_times_per_day": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "csoc": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Complementary subservice organization control notes. Not a reliance opinion.",
+      "required": ["notes"],
+      "properties": {
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "operating", "retired"],
+      "description": "draft: written, not operating, and not tested. operating and retired are reserved for later milestones."
+    }
+  }
+}

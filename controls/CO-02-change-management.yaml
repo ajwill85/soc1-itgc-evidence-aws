@@ -1,0 +1,171 @@
+# FICTIONAL CONTROL OBJECTIVE
+# Coaming, Inc. is not a real company. This file is design documentation.
+# It is not a SOC report, not a CPA attestation, and not evidence that a control operated.
+# No pipeline export, pull request, or CloudTrail record is stored here.
+# Resource tag convention for any future lab resource: Project=soc1-itgc-evidence-aws
+
+id: CO-02
+title: Change management
+objective: >-
+  Changes to in-scope production systems at Coaming, Inc. are authorized,
+  approved before deployment, and traceable to the person who requested them.
+  The author of a change is not the approver. Emergency changes are reviewed
+  after implementation.
+
+control_activities:
+  - id: CA-02-01
+    description: >-
+      A pull request that targets the protected default branch cannot merge
+      until a person other than the author approves it.
+    frequency: per change
+    type: manual
+    nature: preventive
+    owner: engineering manager
+  - id: CA-02-02
+    description: >-
+      The production CodePipeline stops on an approval action and does not
+      start the deploy stage until that action is approved.
+    frequency: per deployment
+    type: automated
+    nature: preventive
+    owner: cicd platform owner
+  - id: CA-02-03
+    description: >-
+      The author of a change cannot be recorded as the approver on the pull
+      request or on the pipeline approval action.
+    frequency: per change
+    type: automated
+    nature: preventive
+    owner: cicd platform owner
+  - id: CA-02-04
+    description: >-
+      An emergency change that bypasses the standard approval path is reviewed
+      by someone other than the author after it is released.
+    frequency: per emergency change
+    type: manual
+    nature: detective
+    owner: change advisory chair
+
+aws_evidence_sources:
+  - name: CodePipeline executions
+    description: >-
+      Execution history for the production pipeline, including stage order and
+      the approval action result. Not collected in this scaffold.
+    account: shared-cicd
+  - name: CodeBuild
+    description: >-
+      Build runs associated with a pipeline execution. Not collected in this
+      scaffold.
+    account: shared-cicd
+  - name: ECR
+    description: >-
+      Image push and tag records for the artifact a deployment used. Not
+      collected in this scaffold.
+    account: shared-cicd
+  - name: GitHub pull request approvals
+    description: >-
+      Fictional pull request review records. This repository does not contain a
+      real approval export.
+    account: shared-cicd
+    fictional: true
+  - name: CloudTrail
+    description: >-
+      Management events for deployment and emergency-change API calls. Not
+      collected in this scaffold.
+    account: log-archive
+
+ipe:
+  - id: IPE-02-01
+    report: CodePipeline execution export
+    completeness_accuracy_checks:
+      - >-
+        The export row count reconciles to the source execution count for the
+        stated period and account.
+      - >-
+        Each row has an execution id, pipeline name, start time, and
+        approval-action status.
+      - >-
+        Key fields on a traced execution match the source record. No execution
+        has been traced in this scaffold.
+      - >-
+        The period start, period end, and account id on the export are the ones
+        that were requested.
+  - id: IPE-02-02
+    report: GitHub pull request approval export (fictional)
+    completeness_accuracy_checks:
+      - The export is labeled fictional and is produced only from synthetic data.
+      - Each row has a pull request id, author role, approver role, and approval time.
+      - Author and approver are populated so an author-versus-approver comparison can be reperformed.
+      - >-
+        The row count reconciles to the synthetic population for the period.
+        No population exists in this scaffold.
+  - id: IPE-02-03
+    report: CloudTrail management-event export for deployment and emergency changes
+    completeness_accuracy_checks:
+      - The export covers the requested period and the placeholder accounts in scope.
+      - Event names used to identify deploys and emergency changes are listed on the export.
+      - Event time, actor, and request parameters needed for the test are present.
+      - >-
+        A traced event matches the source record. No event has been traced in
+        this scaffold.
+
+test_procedures:
+  - id: TP-02-01
+    description: >-
+      Approval before deploy. For each sampled production deployment, inspect
+      the CodePipeline execution export and confirm an approval action
+      succeeded before the deploy stage started.
+    type: inspection
+    ipe_ids:
+      - IPE-02-01
+  - id: TP-02-02
+    description: >-
+      Segregation of duties. For each sampled change, reperform the comparison
+      and confirm the author is not the approver.
+    type: reperformance
+    ipe_ids:
+      - IPE-02-01
+      - IPE-02-02
+  - id: TP-02-03
+    description: >-
+      Emergency change review. For each emergency change in the sample, inspect
+      the post-implementation review and the related CloudTrail events, and
+      confirm a person other than the author completed the review.
+    type: inspection
+    ipe_ids:
+      - IPE-02-03
+
+sampling:
+  population: >-
+    All in-scope production changes for fictional Coaming, Inc. during the
+    examination period: CodePipeline executions that target production, and the
+    pull requests that produced them, including emergency changes. The
+    population is defined here. It is not queried, exported, or sampled in
+    this scaffold.
+  frequency_based_sample_size:
+    basis: frequency
+    rule:
+      annual: 1
+      quarterly: 2
+      monthly: 2
+      weekly: 5
+      daily: 15
+      many_times_per_day: 25
+    notes: >-
+      This is the sample-size rule to apply once a population exists. Change
+      management runs per change, so the many-times-per-day band is the
+      expected one. No sample has been selected and no exception rate has been
+      calculated.
+
+csoc:
+  notes: >-
+    Complementary subservice organization controls. Coaming, Inc. is fictional.
+    The design assumes production workloads run on AWS and that code review
+    uses GitHub. Coaming would obtain those providers' SOC reports, identify
+    the complementary user-entity controls it must implement (protected
+    branches, pipeline approval configuration, and trail delivery), and operate
+    the activities in this file. No provider report is in this repository, and
+    no reliance conclusion has been reached. This note is not a carve-out
+    opinion and not an attestation.
+
+status: draft
