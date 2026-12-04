@@ -22,7 +22,7 @@ Portfolio project by AJ Williams ([ajwill.ai](https://ajwill.ai)).
 - `docs/architecture.md` — target design. Collectors in `grc-evidence` assume read-only roles, write to S3 Object Lock, query IPE with Athena, and record a SHA-256 manifest signed by a KMS ECC P-256 key (ECDSA SHA-256).
 - `docs/adr/0001-fixtures-vs-live.md` — fixtures default; CI fixtures-only; live opt-in later from an owner machine; any future live CI job is `workflow_dispatch` with OIDC, a read-only role, a protected environment, and `id-token: write` on that job only.
 - `docs/adr/0002-aws-cdk-python.md` — CDK Python, synthesizing to CloudFormation, accepted and not implemented.
-- `docs/adr/0003-opa-rego-policies.md` — Rego checks synthetic evidence beside the Python tests. Template checks (Object Lock, read-only collector roles, no `Resource '*'`, `Project` tag) are planned with the CDK app and are not in this tree.
+- `docs/adr/0003-opa-rego-policies.md` — Rego checks synthetic evidence beside the Python tests. The Rego is detective and works on the evidence side. A later, smaller check of the evidence vault (encryption, Object Lock, versioning, least-privilege access) is planned with the CDK app and is not in this tree.
 - `docs/cost-and-teardown.md` — lab price notes that must be re-verified before any live run, and a teardown checklist. `make teardown-check` is Planned and does not exist.
 - `.github/workflows/itgc-pipeline.yml` — install the pinned OPA binary, then lint, validate, test, and policy on push to `main` and on pull requests. The job name stays `fixtures`. `contents: read`. No secrets.
 - `.github/dependabot.yml` — weekly pip and GitHub Actions updates with a 7-day cooldown.

@@ -7,9 +7,9 @@
 
 Python tests in this repository check the scaffold: the package imports, CO-02 matches the schema, live mode is refused, and account ids are placeholders. They do not judge an evidence record. Later milestones may produce change records, IPE exports, a SHA-256 manifest, and sample sizes. Those records need a check that is independent of the Python that builds them. A test written next to the producer can share the producer's mistakes.
 
-The same repository will later synthesize a CDK app to CloudFormation ([ADR 0002](0002-aws-cdk-python.md)). That template needs its own checks: Object Lock on the evidence bucket, read-only collector roles, no `Resource '*'`, and the `Project` tag on every resource. That work belongs with the CDK app. This milestone does not add the app.
+The same repository will later synthesize a CDK app to CloudFormation ([ADR 0002](0002-aws-cdk-python.md)). When that app exists, a small follow-on check can look at the evidence vault's own controls: encryption of the evidence bucket, Object Lock, versioning, and least-privilege access to that vault. This milestone does not add the app or that check.
 
-OPA elsewhere on this account uses Rego v1 (`import rego.v1`, `deny contains msg if`), `opa check --strict`, a format gate, and `opa test`.
+This project reuses no material from Akeem's separate HIPAA capstone (Terraform + Rego). The Rego here is detective and works on the evidence side.
 
 ## Decision
 
@@ -21,7 +21,7 @@ The binary CI installs is the linux/amd64 static asset from the GitHub release `
 
 The sample-size table is illustrative guidance, not a standard. Figures in this shape are commonly cited in IT audit practice: annual 1, quarterly 2, monthly 2-5, weekly 5, daily 20-25, and multiple times per day 25-60. Where that guidance gives a range, the file uses one floor: monthly 2, daily 25, and multiple times per day 25. It is not an AICPA or PCAOB requirement, and it is not a sample-size conclusion for Coaming, Inc. CO-02's design rule is unchanged, including daily 15.
 
-CloudFormation policy is planned. When the CDK app exists, a later change will run conftest, or `opa eval`, on the synthesized template and deny a bucket without Object Lock, a collector role that is not read-only, a statement with `Resource '*'`, and a resource missing the tag `Project=soc1-itgc-evidence-aws`. This decision does not add that policy, a CDK app, or a template.
+Evidence-vault checks are planned, and the scope stays small. When the CDK app exists, a later change can evaluate the synthesized description of the vault for encryption, Object Lock, versioning, and least-privilege access. This decision does not add that check, a CDK app, or a template.
 
 ## Consequences
 
@@ -30,4 +30,4 @@ CloudFormation policy is planned. When the CDK app exists, a later change will r
 - Coverage below 90 percent fails `make policy`. Test files are not part of that percentage.
 - The two daily sample-size numbers are different on purpose. CO-02 says 15. The Rego table says 25. Neither number is a result from a population, because no population has been sampled.
 - CI still has no AWS credentials. The new download is the pinned OPA binary.
-- Template policy waits for the CDK pull request.
+- Evidence-vault checks (encryption, Object Lock, versioning, and least-privilege access) wait for the CDK app. They are not in this tree.

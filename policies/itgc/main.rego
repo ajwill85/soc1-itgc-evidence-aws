@@ -3,9 +3,9 @@
 #   opa eval --format raw -d policies -i fixture.json 'count(data.itgc.deny)'
 #
 # record_type selects the package. A change fixture is not also judged as an
-# IPE record. CloudFormation checks (Object Lock on the evidence bucket,
-# read-only collector roles, no Resource '*', Project tag on every resource)
-# are not in this package. Those are planned with the CDK app. See
+# IPE record. Checks on the evidence vault itself (encryption, Object Lock,
+# versioning, least-privilege access) are not in this package. Those are
+# planned with the CDK app, and the scope stays small. See
 # docs/adr/0003-opa-rego-policies.md.
 
 package itgc

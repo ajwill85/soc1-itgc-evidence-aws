@@ -160,7 +160,7 @@ make test
 ### Planned
 
 - A CDK Python app for the read-only evidence plane, synthesizing to CloudFormation ([ADR 0002](docs/adr/0002-aws-cdk-python.md)).
-- Rego (conftest or `opa eval`) on that synthesized template: Object Lock on the evidence bucket, read-only collector roles, no `Resource '*'`, and the `Project` tag on every resource ([ADR 0003](docs/adr/0003-opa-rego-policies.md)). Not in this tree.
+- A small check, with the CDK app, of the evidence vault's own controls: encryption, Object Lock, versioning, and least-privilege access ([ADR 0003](docs/adr/0003-opa-rego-policies.md)). Not in this tree.
 - Read-only collectors.
 - Athena queries for IPE, and sampling that actually draws from a population.
 - Workpapers, deficiency evaluation, a Section 4 draft, and OSCAL assessment results.
