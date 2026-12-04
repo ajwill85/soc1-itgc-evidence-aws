@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "itgc"
 version = "0.1.0"
-description = "Fixtures-mode scaffold for an audit-side SOC 1 Type 2 ITGC evidence pipeline. Fictional Coaming, Inc. Synthetic data only."
+description = "Fixtures-mode scaffold for an audit-side SOC 1 Type 2 ITGC evidence pipeline, with Rego checks on synthetic evidence. Fictional Coaming, Inc. Synthetic data only."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

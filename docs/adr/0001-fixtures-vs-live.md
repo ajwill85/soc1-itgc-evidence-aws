@@ -13,7 +13,7 @@ A later milestone may read AWS APIs. That path is easy to get wrong: a pull requ
 
 Fixtures mode is the default. `ITGC_MODE=fixtures` is the only mode the scaffold plans to run. The command-line `run` entry point says that fixtures execution is planned. `--mode live` exits nonzero because live mode is not implemented.
 
-CI is fixtures-only. The workflow `itgc-pipeline` runs `make setup`, `make lint`, `make validate`, and `make test`. It sets `permissions: contents: read`, checks out with `persist-credentials: false`, and does not receive AWS credentials.
+CI is fixtures-only. The workflow `itgc-pipeline` runs `make setup`, `make install-opa`, `make lint`, `make validate`, `make test`, and `make policy`. It sets `permissions: contents: read`, checks out with `persist-credentials: false`, and does not receive AWS credentials. The OPA binary is a pinned GitHub release asset with a SHA-256 check. See [ADR 0003](0003-opa-rego-policies.md).
 
 Live mode, if it is built later, is opt-in from the owner's machine through an IAM Identity Center SSO profile (the placeholder name is `coaming-lab-readonly`). It is not the default, and it is not what CI runs.
 

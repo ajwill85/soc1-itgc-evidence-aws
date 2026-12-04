@@ -1,0 +1,13 @@
+{
+  "banner": "FICTIONAL COMPANY. Coaming, Inc. is not a real company. Synthetic data only. Not a SOC report, not a CPA attestation, and not affiliated with or endorsed by AWS.",
+  "company": "Coaming, Inc.",
+  "fictional": true,
+  "record_type": "change_management",
+  "change_id": "CHG-2001",
+  "author": "role:change-author",
+  "approver": "role:change-author",
+  "approved_at": "2026-06-01T15:04:00Z",
+  "deployed_at": "2026-06-01T16:10:00Z",
+  "emergency": false,
+  "post_implementation_review": null
+}

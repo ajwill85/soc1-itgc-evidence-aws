@@ -36,6 +36,14 @@ jobs:
       - name: Install the package
         run: make setup
 
+      # OPA v1.23.0, linux/amd64 static binary from the GitHub release.
+      # SHA-256 is checked in scripts/install-opa.sh, verified 2026-12-03
+      # against the release asset digest and opa_linux_amd64_static.sha256.
+      - name: Install OPA
+        run: |
+          make install-opa
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
       - name: Lint
         run: make lint
 
@@ -45,5 +53,10 @@ jobs:
       - name: Test
         run: make test
 
+      - name: Policy
+        run: make policy
+
       - name: Write the job summary
-        run: echo "Fixtures-mode scaffold checks passed. Synthetic data; not an attestation." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          coverage="$(cat /tmp/itgc-policy-coverage.txt)"
+          echo "Fixtures-mode checks passed (lint, validate, test, and policy). ${coverage}. Synthetic data; not an attestation." >> "$GITHUB_STEP_SUMMARY"

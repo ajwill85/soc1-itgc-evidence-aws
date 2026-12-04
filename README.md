@@ -69,8 +69,9 @@ The labels match [docs/architecture.md](docs/architecture.md). Nothing in the dr
 ## Features
 
 - A JSON Schema (draft 2020-12) for an ITGC control objective, and CO-02 change management written to that schema.
-- `itgc validate` and `itgc version`.
+- `itgc validate`, `itgc version`, and `itgc policy`.
 - `itgc run` reports that only fixtures mode is planned. `itgc run --mode live` exits nonzero. Live mode is not implemented.
+- Rego policies for synthetic change, IPE, manifest, and sampling fixtures. `make policy` runs `opa check --strict`, an `opa fmt` diff gate, `opa test`, and a 90% coverage threshold. `itgc policy` evaluates the fixtures with `opa eval`. No AWS calls.
 - A fictional AWS organization map with placeholder account ids (`111111111111` and the same pattern).
 - Architecture notes, decision records, and a lab cost and teardown checklist.
 - A GitHub Actions workflow that runs the fixtures checks with `contents: read` and no cloud credentials.
@@ -85,7 +86,7 @@ make validate
 make test
 ```
 
-`make setup` creates a virtual environment and installs the package with dev extras. `make validate` checks every `controls/*.yaml` file. `make test` runs pytest. After setup, `make lint` and `make all` run the same checks the workflow runs. The clone-to-green path is in [QUICKSTART.md](QUICKSTART.md).
+`make setup` creates a virtual environment and installs the package with dev extras. `make validate` checks every `controls/*.yaml` file. `make test` runs pytest. `make policy` needs the OPA binary (`make install-opa` on linux/amd64). After setup, `make lint` and `make all` run the same checks the workflow runs. `make all` includes policy. The clone-to-green path is in [QUICKSTART.md](QUICKSTART.md).
 
 ## Project Structure
 
@@ -95,7 +96,7 @@ make test
 ├── .github/
 │   ├── dependabot.yml               # Weekly pip and GitHub Actions updates, 7-day cooldown
 │   └── workflows/
-│       └── itgc-pipeline.yml        # Fixtures-mode lint, validate, and test
+│       └── itgc-pipeline.yml        # Fixtures-mode lint, validate, test, and policy
 ├── .gitignore                       # Python defaults, plus local env, CDK output, evidence output
 ├── .pre-commit-config.yaml          # gitleaks and ruff, pinned revisions
 ├── company/
@@ -108,21 +109,31 @@ make test
 ├── docs/
 │   ├── adr/
 │   │   ├── 0001-fixtures-vs-live.md # Fixtures default; live CI constraints
-│   │   └── 0002-aws-cdk-python.md   # CDK Python accepted; not implemented
+│   │   ├── 0002-aws-cdk-python.md   # CDK Python accepted; not implemented
+│   │   └── 0003-opa-rego-policies.md # Rego on fixtures; template checks planned
 │   ├── architecture.md              # Mermaid of the target evidence plane
 │   └── cost-and-teardown.md         # Lab price notes and teardown checklist
+├── fixtures/                        # Synthetic allow and deny JSON for the policies
 ├── LICENSE                          # MIT
-├── Makefile                         # setup, lint, validate, test, all
+├── Makefile                         # setup, install-opa, lint, validate, test, policy, all
+├── policies/
+│   ├── data/
+│   │   └── sampling.json            # Illustrative frequency floors, not a standard
+│   └── itgc/                        # Rego v1 deny rules and tests
 ├── PROJECT_SUMMARY.md               # What this is, inventory, and limits
 ├── pyproject.toml                   # Package itgc under src/
 ├── QUICKSTART.md                    # Clone to a green make test
 ├── README.md
+├── scripts/
+│   ├── check_policy_coverage.py     # Fail make policy under 90% non-test coverage
+│   └── install-opa.sh               # Pinned OPA binary, SHA-256 checked
 ├── SECURITY.md                      # Private reporting via Security Advisories
 ├── src/
 │   └── itgc/
 │       ├── __init__.py              # Version and fictional-company banner
-│       └── cli.py                   # validate, version, run
+│       └── cli.py                   # validate, version, run, policy
 └── tests/
+    ├── test_policies.py             # Fixtures, sample table, OPA pin, itgc policy
     └── test_smoke.py                # Import, version, CO-02 schema, live mode refused
 ```
 
@@ -132,13 +143,15 @@ make test
 - Putting that contract in JSON Schema draft 2020-12 and validating the YAML with jsonschema.
 - Designing a read-only cross-account evidence plane (separate audit account, S3 Object Lock, Athena, SHA-256 manifest, KMS ECC P-256 ECDSA SHA-256). The design is documented. It is not deployed.
 - Keeping fixtures as the default so CI has no cloud credentials ([ADR 0001](docs/adr/0001-fixtures-vs-live.md)).
-- Supply-chain hygiene for a small Python repo: GitHub Actions pinned to commit SHAs, `contents: read`, gitleaks, a Dependabot cooldown, and a private vulnerability-reporting path.
+- Checking those fixtures in Rego, separate from the Python that will eventually produce them: segregation of duties, approval before deploy, emergency review, IPE completeness and accuracy, a 64-character SHA-256, a signature block, and an illustrative sample-size floor ([ADR 0003](docs/adr/0003-opa-rego-policies.md)).
+- Supply-chain hygiene for a small Python repo: GitHub Actions pinned to commit SHAs, `contents: read`, gitleaks, a Dependabot cooldown, a private vulnerability-reporting path, and an OPA binary pinned to a GitHub release with a SHA-256 check.
 
 ## Implementation Status
 
 ### Completed
 
-- Milestone 0 scaffold only: repository layout, documentation, the control schema, CO-02, the command-line skeleton, fixtures-mode smoke tests, and a CI workflow that does not use AWS.
+- Milestone 0 scaffold: repository layout, documentation, the control schema, CO-02, the command-line skeleton, fixtures-mode smoke tests, and a CI workflow that does not use AWS.
+- OPA/Rego policies and synthetic allow/deny fixtures for change management, IPE, the manifest, and sampling. `make policy` is part of the `fixtures` CI job.
 
 ### In progress
 
@@ -147,6 +160,7 @@ make test
 ### Planned
 
 - A CDK Python app for the read-only evidence plane, synthesizing to CloudFormation ([ADR 0002](docs/adr/0002-aws-cdk-python.md)).
+- A small check, with the CDK app, of the evidence vault's own controls: encryption, Object Lock, versioning, and least-privilege access ([ADR 0003](docs/adr/0003-opa-rego-policies.md)). Not in this tree.
 - Read-only collectors.
 - Athena queries for IPE, and sampling that actually draws from a population.
 - Workpapers, deficiency evaluation, a Section 4 draft, and OSCAL assessment results.
@@ -156,15 +170,15 @@ make test
 
 ## Testing
 
-`make test` runs pytest on `tests/test_smoke.py`. The tests import the package, run `itgc version`, validate CO-02 against the schema, and check that live mode exits nonzero. `make validate` checks every `controls/*.yaml` file. `make lint` runs `ruff check` and `ruff format --check`. CI runs setup, lint, validate, and test.
+`make test` runs pytest. The smoke tests import the package, run `itgc version`, validate CO-02 against the schema, and check that live mode exits nonzero. `tests/test_policies.py` checks the synthetic fixtures, the illustrative sample table, the OPA pin, and `itgc policy`. `make validate` checks every `controls/*.yaml` file. `make lint` runs `ruff check` and `ruff format --check`. `make policy` runs `opa check --strict`, `opa fmt --diff --fail`, `opa test -v`, and `opa test --coverage`. Non-test Rego must be at least 90% covered. On OPA 1.23.0, `--diff` alone exits 0; `--fail` is the gate. CI runs setup, the pinned OPA install, lint, validate, test, and policy.
 
-These tests do not examine an operating control. They do not report an exception rate, a population size, or a sample result, because none of those have been produced. Faker is installed for later synthetic populations. This milestone does not generate a population file. Any record a test builds in memory carries the fictional-company banner.
+These tests do not examine an operating control. A Rego deny on a seeded fixture shows that the rule fires. It is not an exception rate, a population size, or a sample result. None of those have been produced. Faker is installed for later synthetic populations. This milestone does not generate a population file. Any record a test builds in memory carries the fictional-company banner.
 
 ## Security Best Practices
 
 - No secrets in git. `.env.example` is placeholders. `.env*` is ignored, with an exception for `.env.example`.
 - Gitleaks is pinned in `.pre-commit-config.yaml`.
-- The workflow permission is `contents: read`. Checkout sets `persist-credentials: false`. Actions are pinned to full commit SHAs.
+- The workflow permission is `contents: read`. Checkout sets `persist-credentials: false`. Actions are pinned to full commit SHAs. OPA is the linux/amd64 static binary for v1.23.0 from the GitHub release. `make install-opa` checks its SHA-256 before installing it.
 - The package does not call AWS. Account ids in `company/aws-accounts.yaml` are placeholders, and the role ARN pattern is `arn:aws:iam::111111111111:role/PLACEHOLDER`.
 - Live collection is not implemented. A future live path uses an SSO profile on an owner machine, or a `workflow_dispatch` job with GitHub OIDC, a read-only role, and a protected environment. `id-token: write` would be set on that job only. No long-lived access keys. See [ADR 0001](docs/adr/0001-fixtures-vs-live.md).
 - Report vulnerabilities through GitHub Security Advisories, not public issues. See [SECURITY.md](SECURITY.md).

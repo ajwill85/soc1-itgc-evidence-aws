@@ -2,7 +2,7 @@
 
 Collectors run in a separate `grc-evidence` account and assume read-only roles in the other accounts. Evidence is written to an S3 bucket with Object Lock. Glue and Athena run the IPE queries. `manifest.json` stores the SHA-256 digest of every artifact, and a KMS asymmetric key (ECC P-256) signs that manifest with ECDSA SHA-256. The signature is written back to the evidence bucket.
 
-That is the target design for fictional Coaming, Inc. This scaffold does not create accounts, roles, buckets, keys, or pipelines. Account ids in [company/aws-accounts.yaml](../company/aws-accounts.yaml) are placeholders. Any future lab resource uses the tag `Project=soc1-itgc-evidence-aws`.
+That is the target design for fictional Coaming, Inc. Synthetic fixture records for change management, IPE, the manifest, and sampling are checked by the Rego policies in `policies/itgc/`. A later check of the evidence vault's own controls (encryption, Object Lock, versioning, and least-privilege access) is planned with the CDK app. See [ADR 0003](adr/0003-opa-rego-policies.md). This scaffold does not create accounts, roles, buckets, keys, or pipelines. Account ids in [company/aws-accounts.yaml](../company/aws-accounts.yaml) are placeholders. Any future lab resource uses the tag `Project=soc1-itgc-evidence-aws`.
 
 ```mermaid
 flowchart LR

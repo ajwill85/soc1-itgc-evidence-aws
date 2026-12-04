@@ -1,0 +1,11 @@
+{
+  "banner": "FICTIONAL COMPANY. Coaming, Inc. is not a real company. Synthetic data only. Not a SOC report, not a CPA attestation, and not affiliated with or endorsed by AWS.",
+  "company": "Coaming, Inc.",
+  "fictional": true,
+  "record_type": "ipe",
+  "id": "IPE-02-01",
+  "report": "CodePipeline execution export",
+  "query_id": "Q-IPE-02-01",
+  "completeness_check": true,
+  "accuracy_check": true
+}

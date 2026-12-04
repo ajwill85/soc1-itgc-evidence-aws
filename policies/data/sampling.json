@@ -1,0 +1,11 @@
+{
+  "notes": "Illustrative minimum sample sizes by control frequency. Commonly cited IT audit practice uses annual 1, quarterly 2, monthly 2-5, weekly 5, daily 20-25, and multiple times per day 25-60. Not a professional standard. This file uses 2 for monthly and 25 for daily and for multiple times per day. CO-02 uses the same daily floor, 25.",
+  "minimums": {
+    "annual": 1,
+    "quarterly": 2,
+    "monthly": 2,
+    "weekly": 5,
+    "daily": 25,
+    "multiple_times_per_day": 25
+  }
+}
