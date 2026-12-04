@@ -13,7 +13,7 @@ Portfolio project by AJ Williams ([ajwill.ai](https://ajwill.ai)).
 - `company/aws-accounts.yaml` — fictional organization. Account ids are placeholders (`111111111111` and the same pattern). Read-only role ARN pattern: `arn:aws:iam::111111111111:role/PLACEHOLDER`.
 - `src/itgc/` — package `itgc`. Console script `itgc` with `validate`, `version`, `run`, and `policy`. `itgc policy` shells out to `opa eval` on `fixtures/` only.
 - `policies/itgc/` — Rego v1 `deny` rules and tests for change management (author is not the approver, deploy is strictly after approval, emergency changes need a post-implementation review by someone else), IPE (completeness, accuracy, query id, row count), the manifest (sha256 of 64 hex characters, signature block), and sampling.
-- `policies/data/sampling.json` — illustrative frequency floors: annual 1, quarterly 2, monthly 2, weekly 5, daily 25, multiple times per day 25. Commonly cited ranges are monthly 2-5, daily 20-25, and multiple times per day 25-60. This is not a professional standard. CO-02's own rule is unchanged, including daily 15.
+- `policies/data/sampling.json` — illustrative frequency floors: annual 1, quarterly 2, monthly 2, weekly 5, daily 25, multiple times per day 25. Commonly cited ranges are monthly 2-5, daily 20-25, and multiple times per day 25-60. This is not a professional standard. CO-02 uses the same daily floor, 25.
 - `fixtures/` — synthetic JSON with the fictional-company banner. `allow/` must produce no denies. `deny/` must produce at least one. Role strings are roles, not people. The manifest digest is the sha256 of the labeled synthetic preimage.
 - `scripts/install-opa.sh` — OPA v1.23.0 linux/amd64 static binary from the GitHub release. SHA-256 checked before install. Verified 2026-12-03.
 - `scripts/check_policy_coverage.py` — fails `make policy` when non-test Rego coverage is under 90%.
@@ -35,7 +35,7 @@ Resource tag convention, for a future lab only: `Project=soc1-itgc-evidence-aws`
 
 - No CDK app, no collectors, no Athena SQL, no manifest signer, no workpapers, no OSCAL file, no live mode. Rego covers synthetic fixtures only. It does not check a CloudFormation template.
 - No AWS API calls and no cloud resources. The Python package does not depend on an AWS SDK. `itgc policy` reads local JSON and the OPA binary.
-- The sampling policy does not draw a sample. A deny is a fixture below an illustrative floor, not an exception rate. CO-02 daily remains 15. The Rego floor for daily is 25. Both are design numbers. Neither was applied to a population.
+- The sampling policy does not draw a sample. A deny is a fixture below an illustrative floor, not an exception rate. CO-02 and the Rego table both use a daily floor of 25. That number was not applied to a population.
 - No real account ids, no real ARNs, no secrets, and no AWS Artifact reports.
 - Not a SOC report and not a CPA attestation. Not affiliated with or endorsed by AWS.
 - No operating-effectiveness results and no exception rates. A fixture `sample_size` is an input to the policy, not a sample drawn from a population.

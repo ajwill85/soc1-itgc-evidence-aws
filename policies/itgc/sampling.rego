@@ -7,9 +7,9 @@
 # for Coaming, Inc. Where that guidance gives a range, policies/data/sampling.json
 # uses one floor: monthly 2, daily 25, and multiple times per day 25.
 #
-# CO-02 still documents its own design rule, including daily: 15 and
-# many_times_per_day: 25. This policy does not rewrite that control file.
-# No population has been selected here, and no exception rate has been calculated.
+# CO-02's frequency rule uses the same daily floor, 25. This policy reads
+# policies/data/sampling.json. No population has been selected here, and no
+# exception rate has been calculated.
 #
 # OPA merges a JSON file into its directory path, so policies/data/sampling.json
 # is data.data (the filename is not a key). Keep that directory to this one file.

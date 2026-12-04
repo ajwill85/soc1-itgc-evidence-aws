@@ -62,7 +62,7 @@ def test_signed_manifest_digest_is_the_labeled_preimage() -> None:
     assert document["signature"]["key_id"].startswith("arn:aws:kms:us-east-1:111111111117:key/")
 
 
-def test_sampling_table_is_illustrative_and_does_not_rewrite_co02() -> None:
+def test_sampling_table_matches_the_co02_daily_floor() -> None:
     repo = find_repo_root()
     table = json.loads((repo / "policies" / "data" / "sampling.json").read_text(encoding="utf-8"))
     assert table["minimums"] == SAMPLE_FLOORS
@@ -77,7 +77,7 @@ def test_sampling_table_is_illustrative_and_does_not_rewrite_co02() -> None:
         (repo / "controls" / "CO-02-change-management.yaml").read_text(encoding="utf-8")
     )
     rule = control["sampling"]["frequency_based_sample_size"]["rule"]
-    assert rule["daily"] == 15
+    assert rule["daily"] == 25
     assert rule["many_times_per_day"] == 25
     assert table["minimums"]["daily"] == 25
     assert table["minimums"]["multiple_times_per_day"] == 25

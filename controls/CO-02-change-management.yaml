@@ -149,14 +149,15 @@ sampling:
       quarterly: 2
       monthly: 2
       weekly: 5
-      daily: 15
+      daily: 25
       many_times_per_day: 25
     notes: >-
       This is the sample-size rule to apply once a population exists. Change
       management runs per change, so the many-times-per-day band is the
-      expected one. No sample has been selected and no exception rate has been
-      calculated. policies/data/sampling.json is a separate illustrative table
-      (daily 25). It does not replace the rule in this file.
+      expected one. The daily floor is 25, the same floor in
+      policies/data/sampling.json. That table is illustrative guidance, not a
+      standard. No sample has been selected and no exception rate has been
+      calculated.
 
 csoc:
   notes: >-
