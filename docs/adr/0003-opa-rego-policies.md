@@ -9,7 +9,7 @@ Python tests in this repository check the scaffold: the package imports, CO-02 m
 
 The same repository will later synthesize a CDK app to CloudFormation ([ADR 0002](0002-aws-cdk-python.md)). When that app exists, a small follow-on check can look at the evidence vault's own controls: encryption of the evidence bucket, Object Lock, versioning, and least-privilege access to that vault. This milestone does not add the app or that check.
 
-This project reuses no material from Akeem's separate HIPAA capstone (Terraform + Rego). The Rego here is detective and works on the evidence side.
+The Rego here is detective and works on evidence records.
 
 ## Decision
 
